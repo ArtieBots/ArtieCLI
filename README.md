@@ -1,4 +1,24 @@
-# Command Line Interface
+# ArtieCLI
+
+Command line interface for a running Artie.
+
+`artie-cli` talks to an Artie's services directly. It is used for automated testing
+of the micro-services, and for poking at hardware from a shell on the controller node.
+
+```bash
+pip install artiecli
+artie-cli --help
+```
+
+## About Artie
+
+Artie is an open source developmental robotics platform. The documentation,
+the getting started guide and the architecture overview live in the main
+repository: https://github.com/ArtieBots/Artie
+
+This repository was split out of that one; its history is preserved.
+
+---
 
 This folder contains a CLI for Artie. This program is meant to be used for debugging and low-level testing of Artie
 to ensure he is functioning properly. It isn't the main way you should be interacting with Artie.
