@@ -1,0 +1,139 @@
+version: 2.1
+
+# ArtieCLI builds one image, artie-cli, from the ArDK base image.
+#
+# ArDK is checked out so that the base image dependency resolves, but --component artiecli
+# scopes the build to this repository's own task, and --force-build applies only to that
+# task - so artie-base is pulled from the registry rather than rebuilt here.
+#
+# The suites that exercise artie-cli live with the components it drives (ArDK's services
+# and Artie00's drivers), so there is nothing to test in this pipeline beyond the image
+# building and the package installing.
+
+executors:
+  ubuntu-executor:
+    machine:
+      image: ubuntu-2404:2026.05.1
+    resource_class: large
+  small-ubuntu-executor:
+    machine:
+      image: ubuntu-2404:2026.05.1
+    resource_class: medium
+  arm-executor:
+    machine:
+      image: ubuntu-2404:2026.05.1
+    resource_class: arm.medium
+
+commands:
+  setup:
+    description: "Install Artie Tool, fetch the components this one depends on, and log in to Docker Hub."
+    steps:
+      - run:
+          name: Set up Docker Environment Variables
+          command: |
+            echo "export DOCKER_REPO=${DOCKER_REPO:-maxfieldstrange}" >> $BASH_ENV
+      - run:
+          name: Install Dependencies
+          command: |
+            sudo apt-get update
+            sudo apt-get install -y python3 python3-pip
+      - run:
+          name: Install Artie Tool
+          command: |
+            git clone --depth 1 --branch main https://github.com/ArtieBots/ArtieTool.git ~/artietool-src
+            cd ~/artietool-src && pip install -r requirements.txt
+      - run:
+          name: Fetch Dependent Components
+          # ArDK provides the artie-base image this CLI image is built FROM. Only its task
+          # definitions are needed here; the image itself comes from the registry.
+          command: |
+            git clone --depth 1 --branch main https://github.com/ArtieBots/ArDK.git ~/ardk
+      - run:
+          name: Docker Login
+          command: |
+            echo "$DOCKERHUB_PAT" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+
+  artie_tool_args:
+    steps:
+      - run:
+          name: Export Artie Tool Arguments
+          command: |
+            echo 'export ATOOL_ARGS="--enable-error-tracing --docker-repo $DOCKER_REPO --fail-fast --repo artiecli=$(pwd) --repo ardk=$HOME/ardk --component artiecli"' >> $BASH_ENV
+
+jobs:
+  # The package has to install and import from its declared dependencies alone. This
+  # catches an undeclared import long before it surfaces as a broken container.
+  check-package:
+    executor: small-ubuntu-executor
+    steps:
+      - checkout
+      - run:
+          name: Install Dependencies
+          command: |
+            sudo apt-get update
+            sudo apt-get install -y python3 python3-pip python3-venv
+      - run:
+          name: Install and Import
+          # cli.py imports every module under modules/ at import time, so importing it is
+          # a real check that nothing is missing from the dependency list.
+          command: |
+            python3 -m venv /tmp/venv
+            /tmp/venv/bin/pip install \
+              "artie-util @ git+https://github.com/ArtieBots/ArDK.git@main#subdirectory=libraries/artie-util" \
+              "artie-service-client @ git+https://github.com/ArtieBots/ArDK.git@main#subdirectory=libraries/artie-service-client" \
+              "artie-tooling @ git+https://github.com/ArtieBots/ArDK.git@main#subdirectory=libraries/artie-tooling" \
+              "artie-i2c @ git+https://github.com/ArtieBots/ArDK.git@main#subdirectory=libraries/artie-i2c" \
+              .
+            /tmp/venv/bin/python -c "import artiecli.cli; print('loaded modules:', sorted(artiecli.cli.MODULE_NAMES))"
+
+  build-amd64:
+    executor: ubuntu-executor
+    steps:
+      - checkout
+      - setup
+      - artie_tool_args
+      - run:
+          name: Build Artie CLI (amd64)
+          command: |
+            docker buildx create --use
+            artie-tool build all $ATOOL_ARGS --force-build --platforms linux/amd64
+
+  build-arm64:
+    executor: arm-executor
+    steps:
+      - checkout
+      - setup
+      - artie_tool_args
+      - run:
+          name: Build Artie CLI (arm64)
+          command: |
+            docker buildx create --use
+            artie-tool build all $ATOOL_ARGS --force-build --platforms linux/arm64
+
+  assemble-manifests:
+    executor: small-ubuntu-executor
+    steps:
+      - checkout
+      - setup
+      - artie_tool_args
+      - run:
+          name: Assemble Multi-Arch Manifests
+          command: |
+            artie-tool build all $ATOOL_ARGS --manifests-only
+
+workflows:
+  artiecli-build:
+    jobs:
+      - check-package
+      - build-amd64:
+          context:
+            - docker-hub
+      - build-arm64:
+          context:
+            - docker-hub
+      - assemble-manifests:
+          context:
+            - docker-hub
+          requires:
+            - build-amd64
+            - build-arm64
