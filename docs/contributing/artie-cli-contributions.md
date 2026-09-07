@@ -1,6 +1,6 @@
 # Artie CLI Contribution Guide
 
-[Back to Library Contributions](./library-contributions.md) | [Forward to Artie Tool Contributions](./artie-tool-contributions.md)
+[Back to Library Contributions](https://github.com/ArtieBots/ArDK/blob/main/docs/contributing/library-contributions.md) | [Forward to Artie Tool Contributions](https://github.com/ArtieBots/ArtieTool/blob/main/docs/contributing/artie-tool-contributions.md)
 
 This document provides guidelines and best practices for
 contributing code to Artie CLI.
@@ -10,7 +10,7 @@ contributing code to Artie CLI.
 Artie CLI is the typical programmatic mechanism for interfacing
 with an Artie. It is not the usual way that an end user or even
 a developer will interact with Artie; instead it is mostly
-useful for test cases. See [the test section](./development-environment.md#artie-tool-test) of
+useful for test cases. See [the test section](https://github.com/ArtieBots/Artie/blob/main/docs/contributing/development-environment.md#artie-tool-test) of
 the Development Environment Guide to see how Artie Tool
 tests typically make use of Artie CLI.
 
@@ -55,4 +55,4 @@ therefore not have any idea about Kubernetes, just like a driver application
 has no notion of Kubernetes. Artie CLI exercises the public *microservice*
 API of each component.
 
-[Back to Library Contributions](./library-contributions.md) | [Forward to Artie Tool Contributions](./artie-tool-contributions.md)
+[Back to Library Contributions](https://github.com/ArtieBots/ArDK/blob/main/docs/contributing/library-contributions.md) | [Forward to Artie Tool Contributions](https://github.com/ArtieBots/ArtieTool/blob/main/docs/contributing/artie-tool-contributions.md)

@@ -7,7 +7,7 @@ makes more sense: 1) automated testing and 2) development.
 As for (1), Artie CLI is used extensively in the automated testing of the various micro services.
 As for (2), when SSH'd into a controller node, a developer can run Artie CLI locally to access
 all kinds of things that are not exposed by Artie's high level API server. This makes it easier
-to debug issues with things like Artie's LED or the CAN bus.
+to debug issues with things like (for example) Artie's LEDs or the CAN bus.
 """
 from artie_tooling import artie_profile
 import argparse

@@ -23,10 +23,6 @@ setup(
         "can": [
             "artie-can>=0.1.0",
         ],
-        # Retained for backwards compatibility: rpyc is now a hard dependency.
-        "remote": [
-            "rpyc==6.0.1",
-        ],
     },
     packages=["artiecli", "artiecli.modules"],
     entry_points={

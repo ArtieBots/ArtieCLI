@@ -10,7 +10,7 @@ WORKDIR /cli
 COPY . ./
 
 # Build and install CLI
-RUN pip install .[remote]
+RUN pip install .
 
 # Copy in Artie's profiles
 COPY ./test/integration_test_profile.json /integration_test_profile.json

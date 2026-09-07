@@ -2,15 +2,8 @@
 Common code for all the modules.
 """
 from artie_tooling import errors as tooling_errors
+from rpyc.utils import factory
 from typing import Any, Dict
-
-try:
-    import rpyc
-    from rpyc.utils import factory
-    LOCAL_ONLY = False
-except ImportError:
-    # Local-only version of CLI is used.
-    LOCAL_ONLY = True
 
 
 class _ConnectionWrapper:
@@ -49,28 +42,15 @@ class _ConnectionWrapper:
 
 def connect(host, port: int, ipv6=False):
     """
-    Connect to the Artie Server on `host`, which could be an IP address or a
-    anything that will DNS-resolve to an IP address.
+    Open an RPyC (SSL) connection to a service at `host:port` and return a proxy
+    for its exposed root object.
 
-    If we are running outside the Kubernetes cluster, we will need to do
-    some authentication, and our abilities will be limited to connecting
-    to only externally-available services by means of the Artie API Server.
-
-    If we are running on the cluster, we do not need to do any authentication,
-    and we have access to any service.
-
-    If we are running in a test mode, where there is no Kubernetes cluster,
-    we will need an IP and port.
-
-    Returns an object that can be considered a proxy of the remote service.
+    This is the direct-to-service path used by unit tests, where there is no
+    Kubernetes cluster and the host and port come from the test harness.
     """
-    if LOCAL_ONLY:
-        raise OSError(f"Running a local version of CLI. Cannot access any RPyC services. Install with [remote] dependencies if possible.")
-    elif port is None:
-        raise ValueError("Port must be specified when not running locally.")
+    if port is None:
+        raise ValueError("Port must be specified.")
 
-    # TODO: Deal with authentication when trying to access K3S service
-    # TODO: Deal with ports and hosts when on K3S
     connection = factory.ssl_connect(host, port, ipv6=ipv6)
     return _ConnectionWrapper(connection)
 
