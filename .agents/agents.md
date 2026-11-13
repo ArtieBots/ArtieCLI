@@ -9,7 +9,7 @@ It is primarily used for low‑level testing, debugging, and automated integrati
 
 - `artiecli/cli.py` - entry point for the `artie-cli` command.
 - `artiecli/modules/` - modules that speak to individual services (CAN, MCU, display, etc.).
-- `setup.py` / `pyproject.toml` - packaging metadata.
+- `pyproject.toml` - packaging metadata (the version is read from `VERSION`).
 
 ## Typical Usage
 
