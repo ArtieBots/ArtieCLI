@@ -7,7 +7,7 @@ of the micro-services, and for poking at hardware from a shell on the controller
 
 ```bash
 pip install artiecli
-artie-cli --help
+artie-cli help
 ```
 
 ## About Artie
@@ -163,9 +163,10 @@ interface - changing it is a breaking change.
 
 ### Packaging and distribution
 
-The console-script entrypoint is `artie-cli = artiecli.cli:main`. `pyproject.toml` is
-authoritative; `setup.py` mirrors it because the Yocto build cannot read `pyproject.toml`.
-TODO: as soon as we can get the Yocto build to understand pyproject.toml, update this.
+The console-script entrypoint is `artie-cli = artiecli.cli:main`. `pyproject.toml` is the only
+packaging metadata, and the version comes from the `VERSION` file. The Yocto recipe has to
+build it with a PEP 517 class (`inherit python_setuptools_build_meta`, available since Kirkstone)
+rather than `setuptools3`, which needed a `setup.py`.
 
 `artie-cli` ships two ways:
 
@@ -187,6 +188,6 @@ Artie00's drivers), because the CLI's role is to be the test client for their AP
 - Secret storage and retrieval in `artie_tooling.artie_secrets` is still stubbed (`TODO`), so
   profiles that depend on a stored password or bearer token will not authenticate yet.
 - Modules are maintained by hand here. The longer-term idea (see the
-  [CLI contribution guide](./docs/contributing/artie-cli-contributions.md)) is for each
+  [CLI contribution guide](https://github.com/ArtieBots/ArtieCLI/blob/main/docs/contributing/artie-cli-contributions.md)) is for each
   component to ship its own module and for the CLI to discover them from the hardware config
   and the service broker.
