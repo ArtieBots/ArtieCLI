@@ -10,6 +10,8 @@ It is primarily used for low‑level testing, debugging, and automated integrati
 - `artiecli/cli.py` - entry point for the `artie-cli` command.
 - `artiecli/modules/` - modules that speak to individual services (CAN, MCU, display, etc.).
 - `pyproject.toml` - packaging metadata (the version is read from `VERSION`).
+- Releases reach PyPI only through CI: push a tag `v<version>` matching `VERSION`. See
+  https://github.com/ArtieBots/ArDK/blob/main/docs/contributing/publishing-to-pypi.md. Never upload by hand.
 
 ## Typical Usage
 
