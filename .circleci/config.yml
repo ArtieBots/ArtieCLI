@@ -224,15 +224,24 @@ jobs:
 
 workflows:
   artiecli-build:
+    # Only main builds images and pushes them to Docker Hub. Pull
+    # requests - including ones from forks - and other branches run only the checks that need
+    # no credentials, so nothing they contain can reach the registry or the docker-hub
+    # context.
     jobs:
       - check-package
       - build-amd64:
+          filters: &main-only
+            branches:
+              only: main
           context:
             - docker-hub
       - build-arm64:
+          filters: *main-only
           context:
             - docker-hub
       - assemble-manifests:
+          filters: *main-only
           context:
             - docker-hub
           requires:
