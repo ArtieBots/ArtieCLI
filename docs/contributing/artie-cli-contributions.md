@@ -5,6 +5,8 @@
 This document provides guidelines and best practices for
 contributing code to Artie CLI.
 
+The requirements for Artie CLI are in [Artie CLI Requirements](../requirements/artie-cli-requirements.md).
+
 ## Overview of Artie CLI
 
 Artie CLI is the typical programmatic mechanism for interfacing
