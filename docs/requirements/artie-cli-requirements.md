@@ -9,3 +9,5 @@ No Artie CLI requirements have been written yet.
 | ID | Name | Description | Milestone |
 | :---: | :---: | ----- | :---: |
 |  |  |  |  |
+
+[Back to Artie CLI Contributions](../contributing/artie-cli-contributions.md) | [All requirements](https://github.com/ArtieBots/Artie/blob/main/docs/requirements/README.md)
