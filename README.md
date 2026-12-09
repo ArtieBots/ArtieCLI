@@ -5,8 +5,14 @@ Command line interface for a running Artie.
 `artie-cli` talks to an Artie's services directly. It is used for automated testing
 of the micro-services, and for poking at hardware from a shell on the controller node.
 
+Artie CLI isn't on PyPI yet, so install it and the ArDK libraries it needs from source:
+
 ```bash
-pip install artiecli
+pip install "artie-util @ git+https://github.com/ArtieBots/ArDK.git#subdirectory=libraries/artie-util" \
+            "artie-service-client @ git+https://github.com/ArtieBots/ArDK.git#subdirectory=libraries/artie-service-client" \
+            "artie-tooling @ git+https://github.com/ArtieBots/ArDK.git#subdirectory=libraries/artie-tooling" \
+            "artie-i2c @ git+https://github.com/ArtieBots/ArDK.git#subdirectory=libraries/artie-i2c" \
+            "artiecli @ git+https://github.com/ArtieBots/ArtieCLI.git"
 artie-cli help
 ```
 
