@@ -16,7 +16,7 @@ It is primarily used for low‑level testing, debugging, and automated integrati
 ## Typical Usage
 
 ```bash
-pip install artiecli
+# Not on PyPI yet: install from source, as the README shows.
 artie-cli --help          # show commands
 artie-cli status          # query robot status
 artie-cli servo set ...   # e.g., control a servo
